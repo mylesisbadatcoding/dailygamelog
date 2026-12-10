@@ -8,6 +8,8 @@
   - [ ] this is done, but need to backfill data that was logged wrong
 - [ ] fix geozee _ the percentile raking is wrong, we can remove it.
 - [ ] fix noillirk _ wont accept stink's perfect score
+  - [ ] same with andrews perfect score
+- [ ] add games: https://unkrillion.io/ | https://fermi.gg/ | wonderhop 
 - [ ] 4x3 doesnt except failures
   - [ ] Example: November 26, 2026
 Out of guesses • 3 mistakes
