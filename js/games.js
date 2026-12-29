@@ -33,6 +33,9 @@
     chainle:       { name: 'Chainle',         icon: '🔗', higher: true, fmt: 'int',    url: 'https://chainle.io' },
     wheretaken:    { name: 'WhereTaken',      icon: '📍', higher: true, fmt: 'int',    url: 'https://wheretaken.com' },
     wheronaut:     { name: 'Wheronaut',       icon: '🍃', higher: true, fmt: 'int',    url: 'https://wheronaut.com' },
+    unkrillion:    { name: 'Unkrillion',      icon: '🦑', higher: true, fmt: 'int',    url: 'https://unkrillion.io' },
+    fermi:         { name: 'Fermi',           icon: '🧮', higher: true,                url: 'https://fermi.gg' },
+    wonderhop:     { name: 'Wonderhop',       icon: '🐇', higher: true, fmt: 'int',    url: 'https://wonderhop.io' },
     dailytens:     { name: 'Daily Tens',      icon: '🔟', higher: true, fmt: 'int',    url: 'https://dailytens.com' },
   };
 
