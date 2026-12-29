@@ -461,8 +461,23 @@ g.innerHTML = ids.map((id) => {
         const mine = state.user && r.uk === state.user.key;
         return `<li><span class="rk">${MEDALS[r.rank - 1] || r.rank}</span><span class="pl">${playerCell(r.uk, r.name)}</span><span class="sc${r.e.fail ? ' fail' : ''}">${esc(r.e.display)}</span><span class="pt">${list.length > 1 ? '+' + r.pts : ''}</span>${mine ? `<button class="x" title="Delete my score" data-del="${esc(r.ek)}">✕</button>` : '<span class="x-pad"></span>'}</li>`;
       }).join('') : '<li class="none"><span class="pl">No scores yet</span></li>';
-      return `<article class="gcard"><header><span class="ic">${m.icon}</span><h3>${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.name)}</a>` : esc(m.name)}</h3><span class="pz">${puzzles.length ? '#' + puzzles.join(', #') : ''}</span><span class="dir" title="${m.higher ? 'Higher score wins' : 'Lower score wins'}">${m.higher ? '▲ HIGH' : '▼ LOW'}</span></header><ul>${rows}</ul></article>`;
+      return `<article class="gcard"><header><span class="ic">${m.icon}</span><h3>${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.name)}</a>` : esc(m.name)}</h3><button type="button" class="info-btn" data-info="${esc(id)}" title="Scores, puzzle and full submissions" aria-label="Info for ${esc(m.name)}">i</button></header><ul>${rows}</ul></article>`;
     }).join('');
+  }
+
+  /* ---------- modal: game info ---------- */
+  function openGameInfo(id) {
+    const day = computeDay(state.date);
+    const list = day.byGame[id] || [];
+    const m = meta(id, list[0] && list[0].e);
+    const puzzles = [...new Set(list.map((r) => r.e.puzzle).filter((p) => p != null))];
+    openModal(m.name.toUpperCase(), function draw(body) {
+      body.innerHTML =
+        `<div class="kv"><span>Date</span><span>${esc(prettyDate(state.date))}</span></div>` +
+        (puzzles.length ? `<div class="kv"><span>Puzzle</span><span>#${puzzles.map(esc).join(', #')}</span></div>` : '') +
+        `<div class="kv"><span>Top score</span><span>${m.higher ? '▲ HIGH wins' : '▼ LOW wins'}</span></div>` +
+        (list.length ? list.map((r) => `<div class="sub"><div class="sub-head"><span class="rk">${MEDALS[r.rank - 1] || r.rank}</span>${playerCell(r.uk, r.name)}<span class="sc${r.e.fail ? ' fail' : ''}">${esc(r.e.display)}</span>${list.length > 1 ? `<span class="pt">+${r.pts}</span>` : ''}</div><pre class="raw">${esc(r.e.raw || '')}</pre></div>`).join('') : '<p class="empty">No scores yet.</p>');
+    });
   }
 
   /* ---------- paste + parse ---------- */
@@ -955,6 +970,8 @@ g.innerHTML = ids.map((id) => {
 
     $$('.tab').forEach((b) => (b.onclick = () => { state.tab = b.dataset.tab; renderTab(); }));
     document.addEventListener('click', (e) => {
+      const info = e.target.closest('[data-info]');
+      if (info) { openGameInfo(info.dataset.info); return; }
       const prof = e.target.closest('[data-profile]');
       if (prof) openProfile(prof.dataset.profile);
       const del = e.target.closest('[data-del]');

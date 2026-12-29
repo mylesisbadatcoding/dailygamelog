@@ -368,3 +368,14 @@ button.plink:hover { color: var(--green); text-decoration: underline; }
 .stat { background: var(--bg); border: 2px solid var(--line); border-radius: 4px; padding: 8px; text-align: center; }
 .stat b { display: block; font-size: 1.25rem; color: var(--text); font-weight: normal; }
 .stat span { color: var(--dim); font-size: .95rem; }
+
+/* ---------- game info button + popup ---------- */
+.gcard header h3 { flex: 1; min-width: 0; }
+.info-btn { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line2); background: none; color: var(--dim); font-family: 'Press Start 2P', monospace; font-size: .5rem; cursor: pointer; padding: 0; line-height: 1; }
+.info-btn:hover { color: var(--blue); border-color: var(--blue); }
+.sub { margin-top: 12px; }
+.sub-head { display: flex; align-items: center; gap: 8px; }
+.sub-head .sc { margin-left: auto; color: var(--yellow); }
+.sub-head .sc.fail { color: var(--red); }
+.sub-head .pt { color: var(--green); }
+.raw { margin: 6px 0 0; padding: 8px; background: var(--bg); border: 2px solid var(--line); border-radius: 4px; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 1rem; line-height: 1.2; }
