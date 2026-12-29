@@ -43,6 +43,11 @@
             ".validate": "newData.val() === true"
           }
         },
+        "tags": {
+          "$tag": {
+            ".validate": "newData.val() === true && $tag.length <= 24"
+          }
+        },
         "entries": {
           ".write": "root.child('users').child($key).child('uid').val() === auth.uid"
         }

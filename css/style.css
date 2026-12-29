@@ -353,3 +353,18 @@ button.chip:hover { border-color: var(--green); }
 .admin-users td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
 .admin-users select { width: auto; padding: 3px 6px; font-size: 1rem; }
 .ok-text { color: var(--green); }
+
+/* ---------- player profile popup ---------- */
+button.plink { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+button.plink:hover { color: var(--green); text-decoration: underline; }
+.prof-head { display: flex; align-items: center; gap: 4px; font-size: 1.5rem; margin-bottom: 10px; }
+.prof-head .dot { width: 14px; height: 14px; }
+.admin-badge { color: var(--yellow); margin-left: 8px; font-family: 'Press Start 2P', monospace; font-size: .5rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.utag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 2px solid var(--yellow); border-radius: 4px; color: var(--yellow); background: var(--bg); text-transform: uppercase; font-size: 1rem; }
+.utag .x { background: none; border: 0; color: var(--dim); cursor: pointer; font: inherit; padding: 0; }
+.utag .x:hover { color: var(--red); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--bg); border: 2px solid var(--line); border-radius: 4px; padding: 8px; text-align: center; }
+.stat b { display: block; font-size: 1.25rem; color: var(--text); font-weight: normal; }
+.stat span { color: var(--dim); font-size: .95rem; }

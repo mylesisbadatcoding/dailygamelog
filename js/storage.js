@@ -5,7 +5,7 @@
  *   usernames/<key>   { name, claimed }        public list, drives the login screen
  *   loginEmail/<key>  "email"                  readable per key, used to sign in by username
  *   uids/<uid>        "<key>"                  Firebase uid -> username key
- *   users/<key>       { uid, name, role, crews: {code:true}, entries: {"<date>_<game>": entry} }
+ *   users/<key>       { uid, name, role, crews: {code:true}, tags: {tag:true}, entries: {"<date>_<game>": entry} }
  *   groups/...        legacy crew > user > entries data (read-only, see migrateLegacy)
  *
  * A crew code is a per-user setting (users/<key>/crews). The crew "all" is virtual:
@@ -45,6 +45,7 @@
         name: u.name || k,
         role: u.role === 'admin' ? 'admin' : 'player',
         crews: u.crews && typeof u.crews === 'object' ? u.crews : {},
+        tags: u.tags && typeof u.tags === 'object' ? u.tags : {},
         entries: u.entries && typeof u.entries === 'object' ? u.entries : {},
       };
     }
@@ -231,6 +232,8 @@
     mergeEntries: (key, entries) => ok(rest('PATCH', `users/${key}/entries`, entries)),
     addCrew: (key, code) => ok(rest('PUT', `users/${key}/crews/${code}`, true)),
     removeCrew: (key, code) => ok(rest('DELETE', `users/${key}/crews/${code}`)),
+    addTag: (key, tag) => ok(rest('PUT', `users/${key}/tags/${tag}`, true)),
+    removeTag: (key, tag) => ok(rest('DELETE', `users/${key}/tags/${tag}`)),
     setRole: (key, role) => ok(rest('PUT', `users/${key}/role`, role)),
 
     /**

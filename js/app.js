@@ -427,7 +427,7 @@
 
   function playerCell(uk, name) {
     const me = state.user && uk === state.user.key;
-    return `${dot(uk)}${me ? `<span class="me">${esc(name)}</span>` : esc(name)}`;
+    return `${dot(uk)}<button type="button" class="plink${me ? ' me' : ''}" data-profile="${esc(uk)}" title="View profile">${esc(name)}</button>`;
   }
 
   function renderToday() {
@@ -776,6 +776,58 @@ g.innerHTML = ids.map((id) => {
     });
   }
 
+  /* ---------- modal: player profile ---------- */
+  function openProfile(uk) {
+    const u = state.db.users[uk];
+    if (!u) return;
+    openModal('PROFILE', function draw(body) {
+      const cur = state.db.users[uk] || u;
+      const t = timeline().totals.find((x) => x.uk === uk) || { rank: '-', pts: 0, gold: 0, silver: 0, bronze: 0, played: 0, days: 0 };
+      const counts = {};
+      Object.values(cur.entries || {}).forEach((e) => { counts[e.game] = (counts[e.game] || 0) + 1; });
+      const fav = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      const favM = fav ? meta(fav[0]) : null;
+      const tags = Object.keys(cur.tags || {}).sort();
+      const stat = (k, v) => `<div class="stat"><b>${esc(v)}</b><span>${k}</span></div>`;
+      body.innerHTML =
+        `<div class="prof-head">${dot(uk)}<span class="prof-name">${esc(cur.name || uk)}</span>${cur.role === 'admin' ? '<small class="admin-badge">ADMIN</small>' : ''}</div>` +
+        `<div class="tags">${tags.length ? tags.map((g) => `<span class="utag">${esc(g)}${isAdmin() ? `<button type="button" class="x" title="Remove tag" data-rmtag="${esc(g)}">✕</button>` : ''}</span>`).join('') : '<span class="hint">No tags yet.</span>'}</div>` +
+        '<div class="stats">' +
+        stat('RANK', t.pts > 0 || t.played ? '#' + t.rank : '-') + stat('POINTS', t.pts) + stat('STREAK', streakFor(uk) + '🔥') +
+        stat('🥇', t.gold) + stat('🥈', t.silver) + stat('🥉', t.bronze) +
+        stat('PLAYED', t.played) + stat('DAYS', t.days) + stat('FAVORITE', favM ? favM.icon + ' ' + favM.name : '-') +
+        '</div>' +
+        (isAdmin()
+          ? '<h3>GRANT TAG</h3><div class="row"><input id="tag-add" type="text" maxlength="24" placeholder="e.g. wordle-king" autocomplete="off"><button type="button" class="btn small" id="tag-add-btn">ADD</button></div><p id="tag-msg" class="err" role="alert"></p>'
+          : '');
+
+      body.onclick = async (ev) => {
+        const rm = ev.target.closest('[data-rmtag]');
+        if (rm) {
+          delete (cur.tags || {})[rm.dataset.rmtag];
+          Store.saveLocal(state.db);
+          draw(body);
+          if (!(await Store.removeTag(uk, rm.dataset.rmtag))) toast('Removed locally. Could not reach shared database.');
+          return;
+        }
+        if (ev.target.closest('#tag-add-btn')) add();
+      };
+      const input = $('#tag-add');
+      if (input) input.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); add(); } };
+
+      async function add() {
+        const tag = Store.slug($('#tag-add').value).slice(0, 24);
+        if (!tag) { $('#tag-msg').textContent = 'Use letters or numbers.'; return; }
+        cur.tags = cur.tags || {};
+        cur.tags[tag] = true;
+        Store.saveLocal(state.db);
+        draw(body);
+        if (!(await Store.addTag(uk, tag))) toast('Added locally. Could not reach shared database.');
+        else toast('Tag "' + tag + '" granted');
+      }
+    });
+  }
+
   function openAccount() {
     openModal('ACCOUNT', function draw(body) {
       const u = state.user;
@@ -903,6 +955,8 @@ g.innerHTML = ids.map((id) => {
 
     $$('.tab').forEach((b) => (b.onclick = () => { state.tab = b.dataset.tab; renderTab(); }));
     document.addEventListener('click', (e) => {
+      const prof = e.target.closest('[data-profile]');
+      if (prof) openProfile(prof.dataset.profile);
       const del = e.target.closest('[data-del]');
       if (del) deleteEntry(del.dataset.del);
       const go = e.target.closest('[data-goto]');
