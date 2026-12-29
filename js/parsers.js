@@ -26,16 +26,18 @@
     String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
 
   const PARSERS = [
-    // Noillirk 🎈 The Daily Climb · No. 51 · 5,713m
+    // Noillirk 🎈 The Daily Climb · No. 51 · 5,713m   (perfect scores may omit the "m" or add a trophy/PERFECT)
     {
       name: 'noillirk',
-      re: /Noillirk[^\n]*?No\.?\s*(\d+)[^\n]*?([\d,]+)\s*m\b/gi,
-      parse: (b, m) => ({
-        game: 'noillirk',
-        puzzle: num(m[1]),
-        score: num(m[2]),
-        display: fmtInt(num(m[2])) + 'm',
-      }),
+      re: /Noillirk[^\n]*?No\.?\s*(\d+)/gi,
+      parse: (b, m) => {
+        const line = firstLine(b).slice(m[0].length);
+        const nums = line.match(/\d[\d,]*(?:\.\d+)?/g);
+        if (!nums) return null;
+        const score = num(nums[nums.length - 1]);
+        if (!isFinite(score)) return null;
+        return { game: 'noillirk', puzzle: num(m[1]), score, display: fmtInt(score) + 'm' };
+      },
     },
 
     // Wordle 1,975 3/6
@@ -98,7 +100,7 @@
     // Krillion #123 🦐 \n 465
     {
       name: 'krillion',
-      re: /Krillion\s*#(\d+)[^\n]*\n\s*([\d,]+)/gi,
+      re: /\bKrillion\s*#(\d+)[^\n]*\n\s*([\d,]+)/gi,
       parse: (b, m) => ({
         game: 'krillion',
         puzzle: num(m[1]),
@@ -118,13 +120,15 @@
         return { game: 'nytmini', puzzle: Number(m[1].replace(/-/g, '')), score, display: mmss(score) };
       },
     },
-    //4x3
+    //4x3  (win: "N points"; failure: "Out of guesses • N mistakes")
     {
       name: 'fourbythree',
-      re: /(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}\s*\n\s*(\d+)\s+points?\b/gi,
+      re: /(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}\s*\n\s*(?:(\d+)\s+points?\b|Out of guesses)/gi,
       parse: (b, m) => {
         const mi = b.match(/(\d+)\s+mistakes?/i);
-        return { game: 'fourbythree', puzzle: null, score: Number(m[1]), tie: mi ? Number(mi[1]) : 0, display: m[1] + ' pts' };
+        const fail = m[1] == null;
+        const score = fail ? 0 : Number(m[1]);
+        return { game: 'fourbythree', puzzle: null, score, tie: mi ? Number(mi[1]) : 0, display: fail ? 'Failed' : score + ' pts', fail };
       },
     },
     //geozee
@@ -134,8 +138,7 @@
     parse: (b, m) => {
       const s = b.match(/(\d+)\s*\/\s*(\d+)/);
       if (!s) return null;
-      const t = b.match(/top\s+(\d+)%/i);
-      return { game: 'geozee', puzzle: Number(m[1]), score: Number(s[1]), display: s[1] + '/' + s[2] + (t ? ' · top ' + t[1] + '%' : '') };
+      return { game: 'geozee', puzzle: Number(m[1]), score: Number(s[1]), display: s[1] + '/' + s[2] };
     },
   },
     //catfishing
@@ -371,6 +374,40 @@
   },
 },
     
+    // Unkrillion #039 🦐 / ⬆️ 275 / 700
+    {
+      name: 'unkrillion',
+      re: /\bUnkrillion\s*#(\d+)/gi,
+      parse: (b, m) => {
+        const s = b.match(/(\d[\d,]*)\s*\/\s*(\d[\d,]*)/);
+        if (!s) return null;
+        return { game: 'unkrillion', puzzle: Number(m[1]), score: num(s[1]), display: fmtInt(num(s[1])) + ' / ' + fmtInt(num(s[2])) };
+      },
+    },
+
+    // Fermi · No. 156 ... "25.7× score · top 84%"
+    {
+      name: 'fermi',
+      re: /\bFermi\s*[·•-]?\s*No\.?\s*(\d+)/gi,
+      parse: (b, m) => {
+        const s = b.match(/([\d,]*\.?\d+)\s*[×x]\s*score/i);
+        if (!s) return null;
+        return { game: 'fermi', puzzle: Number(m[1]), score: num(s[1]), display: s[1] + '×' };
+      },
+    },
+
+    // Wonderhop #86 · 1710/2800
+    {
+      name: 'wonderhop',
+      re: /\bWonderhop\s*#(\d+)\s*[·•-]?\s*([\d,]+)\s*\/\s*([\d,]+)/gi,
+      parse: (b, m) => ({
+        game: 'wonderhop',
+        puzzle: Number(m[1]),
+        score: num(m[2]),
+        display: fmtInt(num(m[2])) + ' / ' + fmtInt(num(m[3])),
+      }),
+    },
+
     // Generic tries-style fallback: "Nerdle 123 4/6", "Worldle #900 X/6" ...
     {
       name: 'generic-tries',

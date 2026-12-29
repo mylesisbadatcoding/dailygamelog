@@ -42,3 +42,12 @@ assert.strictEqual(parseAll('hello world').length, 0);
 
 console.log('OK - ' + res.length + ' results parsed from sample');
 res.forEach((r) => console.log(' ', r.game.padEnd(12), String(r.puzzle).padEnd(5), r.display));
+
+// new games + fixes
+assert.strictEqual(parseAll('Unkrillion #039 🦐\n⬆️ 275 / 700\nhttps://unkrillion.io')[0].score, 275);
+assert.strictEqual(parseAll('Fermi · No. 156\n01 ↓ 240×\n─────────\n25.7× score · top 84%')[0].score, 25.7);
+assert.strictEqual(parseAll('Wonderhop #86 · 1710/2800\n☁️ ⭐ 590')[0].score, 1710);
+const f4 = parseAll('November 26, 2026\nOut of guesses • 3 mistakes\n🟨🟨🌟\nhttps://4x3.fun')[0];
+assert.ok(f4.fail && f4.score === 0 && f4.tie === 3);
+assert.strictEqual(parseAll('Noillirk 🎈 The Daily Climb · No. 52 · 10,000m 🏆')[0].score, 10000);
+assert.ok(!/top/.test(parseAll('Geozee #12 5/6 top 40%')[0].display));
