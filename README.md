@@ -27,7 +27,7 @@ https://4x3.fun
 - **Paste anything**: one game or a whole pile at once. The parser finds each game's header and reads its score.
 - **Daily board**: per-game rankings with 🥇🥈🥉 and points, plus a day leaderboard.
 - **Archive panels**: all-time standings, day-by-day history, a cumulative points chart, per-game bests/averages, JSON export/import.
-- **Games drawer**: a pop-out list of daily game links (`js/links.js`).
+- **Game info popups**: the "i" on a game card (after you have played it) shows puzzle, percentile, full submissions and delete.
 - **Offline fallback**: the last loaded board is cached in the browser, but you need the database to log in and save.
 
 ## Quick facts:
@@ -99,7 +99,6 @@ css/style.css       8-bit theme
 js/config.js        settings (Firebase URL, points)
 js/parsers.js       share-text parsing engine
 js/games.js         per-game rules and display
-js/links.js         game directory for the drawer
 js/storage.js       Firebase Auth + Realtime Database (REST)
 js/app.js           UI and leaderboard logic
 assets/             logo and favicon

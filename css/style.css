@@ -37,13 +37,8 @@ body {
   line-height: 1.15;
   color-scheme: dark;
 }
-#scan {
-  position: fixed; inset: 0; z-index: 900; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 3px);
-}
-body.nocrt #scan { display: none; }
 
-h1, h2, h3, h4, .label, .btn, .tab, th, .pill, .chip, .tag, .you, .dir {
+h1, h2, h3, h4, .label, .btn, .tab, th, .chip, .tag, .you, .dir {
   font-family: 'Press Start 2P', 'Courier New', monospace;
   font-weight: normal;
 }
@@ -154,9 +149,6 @@ input[type=date] { width: auto; padding: 4px 8px; }
 .userbar .btn { margin: 0; }
 .chip { font-size: .5rem; background: var(--surface2); border: 2px solid var(--line); border-radius: 4px; padding: 8px 10px; color: var(--green); }
 .chip small { color: var(--dim); margin-left: 6px; font-family: inherit; }
-.pill { font-size: .45rem; padding: 7px 8px; background: var(--surface2); border: 2px solid var(--line); border-radius: 4px; color: var(--dim); }
-.pill.ok { color: var(--green); }
-.pill.bad { color: var(--red); }
 
 /* ---------- top tab bar ---------- */
 .tabbar {
@@ -246,9 +238,6 @@ input[type=date] { width: auto; padding: 4px 8px; }
 .gcard .sc { color: var(--yellow); }
 .gcard .sc.fail { color: var(--red); }
 .gcard .pt { width: 28px; text-align: right; color: var(--green); }
-.gcard .x { background: none; border: 0; color: var(--dim); cursor: pointer; font: inherit; padding: 0 2px; }
-.gcard .x:hover { color: var(--red); }
-.gcard .x-pad { width: 14px; }
 .gcard h3 a { color: var(--text); text-decoration: none; }
 .gcard h3 a:hover { color: var(--blue); text-decoration: underline; }
 .gcard li.none .pl { color: var(--dim); }
@@ -269,33 +258,10 @@ input[type=date] { width: auto; padding: 4px 8px; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
 .data p { margin-top: 0; }
 
-/* ---------- drawer ---------- */
-#backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); opacity: 0; pointer-events: none; z-index: 800; transition: opacity .15s steps(3); }
-#backdrop.show { opacity: 1; pointer-events: auto; }
-#drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; z-index: 850;
-  width: min(380px, 92vw);
-  background: var(--surface);
-  border-left: 2px solid var(--line);
-  padding: 16px;
-  overflow-y: auto;
-  transform: translateX(105%);
-  transition: transform .18s steps(6);
-}
-#drawer.open { transform: translateX(0); }
-.dhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.dhead h2 { margin: 0; color: var(--text); }
-#link-list ul { list-style: none; margin: 0; padding: 0; }
-#link-list li { display: flex; flex-direction: column; padding: 7px 8px; border-bottom: 1px solid var(--line); border-radius: 4px; }
-#link-list li:hover { background: var(--surface2); }
-#link-list a { color: var(--blue); text-decoration: none; }
-#link-list a:hover { color: var(--yellow); text-decoration: underline; }
-#link-list a::before { content: '▸ '; color: var(--green); }
-#link-list small { color: var(--dim); font-size: .95rem; padding-left: 16px; }
-@media (prefers-reduced-motion: reduce) { #drawer, #backdrop { transition: none; } }
-
 /* ---------- misc ---------- */
 .foot { text-align: center; color: var(--dim); padding: 10px 0 40px; font-size: .95rem; }
+.foot a { color: var(--blue); text-decoration: none; }
+.foot a:hover { color: var(--yellow); text-decoration: underline; }
 #toast {
   position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%);
   background: var(--yellow); color: var(--ink); border: 3px solid var(--ink);
@@ -379,3 +345,9 @@ button.plink:hover { color: var(--green); text-decoration: underline; }
 .sub-head .sc.fail { color: var(--red); }
 .sub-head .pt { color: var(--green); }
 .raw { margin: 6px 0 0; padding: 8px; background: var(--bg); border: 2px solid var(--line); border-radius: 4px; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 1rem; line-height: 1.2; }
+.sub-head .del { margin-left: 8px; }
+.sub .pct { color: var(--dim); font-size: .95rem; margin: 2px 0 4px 34px; }
+.stats.two { grid-template-columns: repeat(2, 1fr); margin-bottom: 14px; }
+.dhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.dhead h2 { margin: 0; color: var(--text); }
+a.btn { display: inline-block; text-decoration: none; }

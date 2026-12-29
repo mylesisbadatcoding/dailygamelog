@@ -13,8 +13,6 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="scan" aria-hidden="true"></div>
-
   <!-- LOGIN -->
   <section id="login-screen" class="screen">
     <div id="login-cloud" aria-label="Existing usernames"></div>
@@ -60,11 +58,8 @@
         <button class="btn small ghost" id="btn-today">TODAY</button>
       </nav>
       <div class="userbar">
-        <span id="sync" class="pill">OFFLINE</span>
         <button class="chip" id="btn-account" title="Account info"><span id="who"></span><small id="role-tag"></small></button>
         <button class="btn small" id="btn-crew" title="Select or add a crew code">CREW <span id="crew-tag"></span></button>
-        <button class="btn small gold" id="btn-games">GAMES</button>
-        <button class="btn small ghost" id="btn-crt" title="Toggle scanlines">CRT</button>
         <button class="btn small ghost" id="btn-logout">LOG OUT</button>
       </div>
     </header>
@@ -107,19 +102,8 @@
       </div>
     </section>
 
-    <footer class="foot">rank2.day · daily scores for real friends</footer>
+    <footer class="foot">courtesy of my1es · <a href="https://github.com/mylesisbadatcoding" target="_blank" rel="noopener noreferrer">explore other projects</a></footer>
   </div>
-
-  <!-- GAMES DRAWER -->
-  <div id="backdrop"></div>
-  <aside id="drawer" aria-hidden="true" aria-label="Daily game links">
-    <div class="dhead">
-      <h2>DAILY GAMES</h2>
-      <button class="btn small ghost" id="drawer-close" aria-label="Close">✕</button>
-    </div>
-    <input id="link-filter" type="search" placeholder="filter games…" aria-label="Filter games">
-    <div id="link-list"></div>
-  </aside>
 
   <!-- MODAL (crew + account) -->
   <div id="modal" class="modal" hidden>
@@ -137,7 +121,6 @@
   <script src="js/config.js"></script>
   <script src="js/parsers.js"></script>
   <script src="js/games.js"></script>
-  <script src="js/links.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>
 </body>

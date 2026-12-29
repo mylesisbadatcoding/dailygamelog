@@ -34,6 +34,10 @@
   };
 
   /* ---------- data helpers ---------- */
+  const PCT_RE = /\s*·\s*top\s+(\d+)%/i;
+  /** Score text for cards: no percentile, no spaces around the slash (also cleans older saved entries). */
+  const shown = (e) => String(e.display == null ? '' : e.display).replace(PCT_RE, '').replace(/(\d)\s+\/\s+(\d)/g, '$1/$2');
+  const pctOf = (e) => e.pct || (PCT_RE.test(e.display || '') ? 'top ' + PCT_RE.exec(e.display)[1] + '%' : '');
   const meta = (id, e) => Games.meta(id, e);
 
   /** negative if a is better than b */
@@ -399,12 +403,6 @@
     pollTimer = setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, (cfg.refreshSeconds || 30) * 1000);
   }
 
-  function renderSync() {
-    const el = $('#sync');
-    if (state.online) { el.textContent = 'SHARED ONLINE'; el.className = 'pill ok'; el.title = 'Synced with the shared database'; }
-    else { el.textContent = 'OFFLINE'; el.className = 'pill bad'; el.title = 'Cannot reach the database; showing the last copy'; }
-  }
-
   function renderUserBar() {
     $('#who').textContent = state.user.name;
     const rt = $('#role-tag');
@@ -415,7 +413,6 @@
 
   /* ---------- render: today ---------- */
   function renderAll() {
-    renderSync();
     renderUserBar();
     $('#date-input').value = state.date;
     $('#log-date').textContent = prettyDate(state.date) + (state.date === today() ? ' (TODAY)' : '');
@@ -458,8 +455,7 @@ g.innerHTML = ids.map((id) => {
   const m = meta(id, list[0] && list[0].e);
       const puzzles = [...new Set(list.map((r) => r.e.puzzle).filter((p) => p != null))];
       const rows = list.length ? list.map((r) => {
-        const mine = state.user && r.uk === state.user.key;
-        return `<li><span class="rk">${MEDALS[r.rank - 1] || r.rank}</span><span class="pl">${playerCell(r.uk, r.name)}</span><span class="sc${r.e.fail ? ' fail' : ''}">${esc(r.e.display)}</span><span class="pt">${list.length > 1 ? '+' + r.pts : ''}</span>${mine ? `<button class="x" title="Delete my score" data-del="${esc(r.ek)}">✕</button>` : '<span class="x-pad"></span>'}</li>`;
+        return `<li><span class="rk">${MEDALS[r.rank - 1] || r.rank}</span><span class="pl">${playerCell(r.uk, r.name)}</span><span class="sc${r.e.fail ? ' fail' : ''}">${esc(shown(r.e))}</span><span class="pt">${list.length > 1 ? '+' + r.pts : ''}</span></li>`;
       }).join('') : '<li class="none"><span class="pl">No scores yet</span></li>';
       return `<article class="gcard"><header><span class="ic">${m.icon}</span><h3>${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.name)}</a>` : esc(m.name)}</h3><button type="button" class="info-btn" data-info="${esc(id)}" title="Scores, puzzle and full submissions" aria-label="Info for ${esc(m.name)}">i</button></header><ul>${rows}</ul></article>`;
     }).join('');
@@ -470,13 +466,20 @@ g.innerHTML = ids.map((id) => {
     const day = computeDay(state.date);
     const list = day.byGame[id] || [];
     const m = meta(id, list[0] && list[0].e);
+    if (!state.user || !list.some((r) => r.uk === state.user.key)) {
+      openModal(m.name.toUpperCase(), (body) => {
+        body.innerHTML = `<p class="empty">Play ${esc(m.name)} first.<br>Info is unlocked once you have logged your score for ${esc(prettyDate(state.date))}.</p>` +
+          (m.url ? `<div class="btnrow"><a class="btn small" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">PLAY ${esc(m.name.toUpperCase())} ▶</a></div>` : '');
+      });
+      return;
+    }
     const puzzles = [...new Set(list.map((r) => r.e.puzzle).filter((p) => p != null))];
     openModal(m.name.toUpperCase(), function draw(body) {
       body.innerHTML =
         `<div class="kv"><span>Date</span><span>${esc(prettyDate(state.date))}</span></div>` +
         (puzzles.length ? `<div class="kv"><span>Puzzle</span><span>#${puzzles.map(esc).join(', #')}</span></div>` : '') +
         `<div class="kv"><span>Top score</span><span>${m.higher ? '▲ HIGH wins' : '▼ LOW wins'}</span></div>` +
-        (list.length ? list.map((r) => `<div class="sub"><div class="sub-head"><span class="rk">${MEDALS[r.rank - 1] || r.rank}</span>${playerCell(r.uk, r.name)}<span class="sc${r.e.fail ? ' fail' : ''}">${esc(r.e.display)}</span>${list.length > 1 ? `<span class="pt">+${r.pts}</span>` : ''}</div><pre class="raw">${esc(r.e.raw || '')}</pre></div>`).join('') : '<p class="empty">No scores yet.</p>');
+        (list.length ? list.map((r) => `<div class="sub"><div class="sub-head"><span class="rk">${MEDALS[r.rank - 1] || r.rank}</span>${playerCell(r.uk, r.name)}<span class="sc${r.e.fail ? ' fail' : ''}">${esc(shown(r.e))}</span>${list.length > 1 ? `<span class="pt">+${r.pts}</span>` : ''}${r.uk === state.user.key ? `<button type="button" class="btn small danger del" title="Delete my score" data-del="${esc(r.ek)}">DELETE</button>` : ''}</div>${pctOf(r.e) ? `<div class="pct">${esc(pctOf(r.e))}</div>` : ''}<pre class="raw">${esc(r.e.raw || '')}</pre></div>`).join('') : '<p class="empty">No scores yet.</p>');
     });
   }
 
@@ -504,7 +507,7 @@ g.innerHTML = ids.map((id) => {
       state.parsed.map((r) => {
         const m = meta(r.game, r);
         const dup = mine[`${state.date}_${r.game}`];
-        return `<li><span class="ic">${m.icon}</span><b>${esc(m.name)}</b>${r.puzzle != null ? ' #' + esc(r.puzzle) : ''}<span class="sc">${esc(r.display)}</span>${dup ? '<span class="tag">REPLACES</span>' : '<span class="tag new">NEW</span>'}</li>`;
+        return `<li><span class="ic">${m.icon}</span><b>${esc(m.name)}</b>${r.puzzle != null ? ' #' + esc(r.puzzle) : ''}<span class="sc">${esc(shown(r))}</span>${dup ? '<span class="tag">REPLACES</span>' : '<span class="tag new">NEW</span>'}</li>`;
       }).join('') + '</ul>';
     btn.disabled = false;
     btn.textContent = `SAVE ${state.parsed.length} SCORE${state.parsed.length > 1 ? 'S' : ''}`;
@@ -519,7 +522,7 @@ g.innerHTML = ids.map((id) => {
     for (const r of state.parsed) {
       const entry = JSON.parse(JSON.stringify({
         game: r.game, gameName: r.gameName, puzzle: r.puzzle, score: r.score, tie: r.tie,
-        display: r.display, fail: !!r.fail, date: state.date, ts: Date.now(), raw: String(r.raw).slice(0, 500),
+        display: r.display, pct: r.pct, fail: !!r.fail, date: state.date, ts: Date.now(), raw: String(r.raw).slice(0, 500),
       }));
       const ek = `${state.date}_${r.game}`;
       user.entries[ek] = entry;
@@ -530,12 +533,13 @@ g.innerHTML = ids.map((id) => {
     $('#paste').value = '';
     renderAll();
     const results = await Promise.all(jobs);
-    if (results.some((ok) => !ok)) { state.online = false; renderSync(); toast(`Saved ${n} locally. Could not reach shared database.`); }
+    if (results.some((ok) => !ok)) { state.online = false; toast(`Saved ${n} locally. Could not reach shared database.`); }
     else toast(`Saved ${n} score${n > 1 ? 's' : ''}!`);
   }
 
   async function deleteEntry(ek) {
     if (!confirm('Delete this score?')) return;
+    closeModal();
     const u = state.db.users[state.user.key];
     if (u && u.entries) delete u.entries[ek];
     Store.saveLocal(state.db);
@@ -562,7 +566,9 @@ g.innerHTML = ids.map((id) => {
   function tabAllTime(body) {
     const tl = timeline();
     if (!tl.totals.length) { body.innerHTML = '<p class="empty">No data yet. Log some scores!</p>'; return; }
+    const totalPlayed = tl.totals.reduce((n, t) => n + t.played, 0);
     body.innerHTML =
+      `<div class="stats two"><div class="stat"><b>${tl.totals.length}</b><span>PLAYERS</span></div><div class="stat"><b>${totalPlayed.toLocaleString('en-US')}</b><span>GAMES PLAYED</span></div></div>` +
       '<table class="tbl"><thead><tr><th>#</th><th>PLAYER</th><th>PTS</th><th>🥇</th><th>🥈</th><th>🥉</th><th>PLAYED</th><th>DAYS</th><th>STREAK</th></tr></thead><tbody>' +
       tl.totals.map((t) => `<tr class="${t.rank === 1 && t.pts > 0 ? 'lead' : ''}"><td>${t.rank === 1 && t.pts > 0 ? '★' : t.rank}</td><td>${playerCell(t.uk, t.name)}</td><td class="num">${t.pts}</td><td class="num">${t.gold}</td><td class="num">${t.silver}</td><td class="num">${t.bronze}</td><td class="num">${t.played}</td><td class="num">${t.days}</td><td class="num">${streakFor(t.uk)}🔥</td></tr>`).join('') +
       '</tbody></table>';
@@ -645,7 +651,7 @@ g.innerHTML = ids.map((id) => {
       }).sort((a, b) => cmp(a.best, b.best));
       return `<h3 class="gh">${m.icon} ${esc(m.name)} <small>${m.higher ? '▲ higher wins' : '▼ lower wins'}</small></h3>` +
         '<table class="tbl"><thead><tr><th>PLAYER</th><th>PLAYS</th><th>BEST</th><th>AVG</th></tr></thead><tbody>' +
-        rows.map((r) => `<tr><td>${playerCell(r.uk, r.name)}</td><td class="num">${r.plays}</td><td class="num">${esc(r.best.display)}</td><td class="num">${esc(Games.fmtValue(m, r.avg))}</td></tr>`).join('') +
+        rows.map((r) => `<tr><td>${playerCell(r.uk, r.name)}</td><td class="num">${r.plays}</td><td class="num">${esc(shown(r.best))}</td><td class="num">${esc(Games.fmtValue(m, r.avg))}</td></tr>`).join('') +
         '</tbody></table>';
     }).join('');
   }
@@ -921,23 +927,6 @@ g.innerHTML = ids.map((id) => {
     });
   }
 
-  /* ---------- games drawer ---------- */
-  function renderLinks(filter) {
-    const q = (filter || '').toLowerCase().trim();
-    const html = (window.GAME_LINKS || []).map((c) => {
-      const items = c.items.filter((i) => !q || (i.name + ' ' + (i.note || '')).toLowerCase().includes(q));
-      if (!items.length) return '';
-      return `<h4>${esc(c.cat)}</h4><ul>` + items.map((i) => `<li><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.name)}</a><small>${esc(i.note || '')}</small></li>`).join('') + '</ul>';
-    }).join('');
-    $('#link-list').innerHTML = html || '<p class="empty">No games match.</p>';
-  }
-  function toggleDrawer(open) {
-    $('#drawer').classList.toggle('open', open);
-    $('#backdrop').classList.toggle('show', open);
-    $('#drawer').setAttribute('aria-hidden', String(!open));
-    if (open) $('#link-filter').focus();
-  }
-
   /* ---------- wire up ---------- */
   function setDate(d) { if (!d) return; state.date = d; renderAll(); }
 
@@ -952,13 +941,7 @@ g.innerHTML = ids.map((id) => {
     $('#btn-account').onclick = openAccount;
     $('#modal-close').onclick = closeModal;
     $('#modal').addEventListener('mousedown', (e) => { if (e.target.id === 'modal') closeModal(); });
-    $('#btn-games').onclick = () => toggleDrawer(true);
-    $('#drawer-close').onclick = () => toggleDrawer(false);
-    $('#backdrop').onclick = () => toggleDrawer(false);
-    $('#link-filter').oninput = (e) => renderLinks(e.target.value);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggleDrawer(false); closeModal(); } });
-    $('#btn-crt').onclick = () => { document.body.classList.toggle('nocrt'); localStorage.setItem('pixelrank.nocrt', document.body.classList.contains('nocrt') ? '1' : ''); };
-    if (localStorage.getItem('pixelrank.nocrt')) document.body.classList.add('nocrt');
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); } });
 
     $('#paste').addEventListener('input', renderPreview);
     $('#btn-save').onclick = saveParsed;
@@ -981,7 +964,6 @@ g.innerHTML = ids.map((id) => {
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && state.user) refresh().catch(() => {}); });
 
-    renderLinks('');
     initLogin();
   }
 
