@@ -51,3 +51,11 @@ const f4 = parseAll('November 26, 2026\nOut of guesses • 3 mistakes\n🟨🟨�
 assert.ok(f4.fail && f4.score === 0 && f4.tie === 3);
 assert.strictEqual(parseAll('Noillirk 🎈 The Daily Climb · No. 52 · 10,000m 🏆')[0].score, 10000);
 assert.ok(!/top/.test(parseAll('Geozee #12 5/6 top 40%')[0].display));
+
+// percentile kept out of display; fractions have no spaces
+const fe = parseAll('Fermi · No. 156\n01 ↓ 240×\n─────────\n25.7× score · top 84%')[0];
+assert.strictEqual(fe.pct, 'top 84%');
+assert.ok(!/top/.test(fe.display));
+assert.strictEqual(parseAll('Unkrillion #039 🦐\n⬆️ 275 / 700')[0].display, '275/700');
+assert.strictEqual(parseAll('Wonderhop #86 · 1710/2800\n☁️ ⭐ 590')[0].display, '1,710/2,800');
+assert.strictEqual(parseAll('Scale of Things 📏 454 / 1,000')[0].display, '454/1,000');

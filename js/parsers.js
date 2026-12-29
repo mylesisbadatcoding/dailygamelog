@@ -93,7 +93,7 @@
         game: 'scale',
         puzzle: null,
         score: num(m[1]),
-        display: fmtInt(num(m[1])) + ' / ' + fmtInt(num(m[2])),
+        display: fmtInt(num(m[1])) + '/' + fmtInt(num(m[2])),
       }),
     },
 
@@ -339,7 +339,7 @@
     const s = b.match(/·\s*([\d,]+)/);
     if (!s) return null;
     const t = b.match(/Beat\s+(\d+)%/i);
-    return { game: 'chainle', puzzle: Number(m[1]), score: Number(s[1].replace(/,/g, '')), display: s[1] + (t ? ' · top ' + (100 - Number(t[1])) + '%' : '') };
+    return { game: 'chainle', puzzle: Number(m[1]), score: Number(s[1].replace(/,/g, '')), display: s[1], pct: t ? 'top ' + (100 - Number(t[1])) + '%' : undefined };
   },
 },
     //where taken
@@ -381,7 +381,7 @@
       parse: (b, m) => {
         const s = b.match(/(\d[\d,]*)\s*\/\s*(\d[\d,]*)/);
         if (!s) return null;
-        return { game: 'unkrillion', puzzle: Number(m[1]), score: num(s[1]), display: fmtInt(num(s[1])) + ' / ' + fmtInt(num(s[2])) };
+        return { game: 'unkrillion', puzzle: Number(m[1]), score: num(s[1]), display: fmtInt(num(s[1])) + '/' + fmtInt(num(s[2])) };
       },
     },
 
@@ -392,7 +392,8 @@
       parse: (b, m) => {
         const s = b.match(/([\d,]*\.?\d+)\s*[×x]\s*score/i);
         if (!s) return null;
-        return { game: 'fermi', puzzle: Number(m[1]), score: num(s[1]), display: s[1] + '×' };
+        const t = b.match(/top\s+(\d+)%/i);
+        return { game: 'fermi', puzzle: Number(m[1]), score: num(s[1]), display: s[1] + '×', pct: t ? 'top ' + t[1] + '%' : undefined };
       },
     },
 
@@ -404,7 +405,7 @@
         game: 'wonderhop',
         puzzle: Number(m[1]),
         score: num(m[2]),
-        display: fmtInt(num(m[2])) + ' / ' + fmtInt(num(m[3])),
+        display: fmtInt(num(m[2])) + '/' + fmtInt(num(m[3])),
       }),
     },
 
